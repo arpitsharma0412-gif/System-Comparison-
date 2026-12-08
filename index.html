@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SysCompare | System Configuration Tool</title>
+<style>
+:root{--ink:#172033;--muted:#6b7280;--line:#e5eaf2;--gold:#f5a900;--bg:#f5f7fb;--card-bg:#fff;--shadow:#1720330a;
+--header-bg:#202b3e;--header-fg:#fff;--header-sub:#c2cada;--pill-border:#586174;--eyebrow:#a96c00;
+--btn-bg:#fff;--btn-fg:var(--ink);--btn-border:var(--line);--btn-dark-bg:#26334a;--btn-dark-fg:#fff;
+--notice-bg:#fff8e7;--notice-border:#f5d68a;--notice-fg:#80590a;--sysicon-bg:#fff3d3;
+--tag-bg:#eef2f7;--tag-fg:#68738a;--label-fg:#667085;--input-bg:#fbfcfe;--input-border:#dfe5ee;
+--th-bg:#fafbfe;--th-fg:#7c879a;--strong-fg:#566176;--result-bg:#eef2f7;--result-fg:#667085;
+--good-bg:#e8f7ed;--good-fg:#16733b;--warn-bg:#fff4dd;--warn-fg:#9a6500;--why-fg:#8993a5;
+--legend-bg:#fafbfe;--footer-fg:#98a1b1;--toast-bg:#172033;--toast-fg:#fff;
+--price-bg:#eef6ff;--price-fg:#1f5f9e;--price-border:#cfe4fb}
+:root[data-theme="dark"]{--ink:#e6e9f2;--muted:#9aa4ba;--line:#2b3550;--gold:#f5a900;--bg:#0f1420;--card-bg:#161d2e;--shadow:#00000055;
+--header-bg:#0b0f19;--header-fg:#e6e9f2;--header-sub:#8a93ab;--pill-border:#3a4460;--eyebrow:#f5c169;
+--btn-bg:#1c2436;--btn-fg:#e6e9f2;--btn-border:#2f3a55;--btn-dark-bg:#0b0f19;--btn-dark-fg:#e6e9f2;
+--notice-bg:#2a2410;--notice-border:#5b4b12;--notice-fg:#e8c76b;--sysicon-bg:#3a3013;
+--tag-bg:#232c42;--tag-fg:#9aa4ba;--label-fg:#9aa4ba;--input-bg:#111726;--input-border:#2c3650;
+--th-bg:#131a29;--th-fg:#8a93ab;--strong-fg:#c7cede;--result-bg:#232c42;--result-fg:#9aa4ba;
+--good-bg:#123423;--good-fg:#5fd68f;--warn-bg:#3a2e0d;--warn-fg:#f0c04f;--why-fg:#7c869e;
+--legend-bg:#131a29;--footer-fg:#6b7590;--toast-bg:#e6e9f2;--toast-fg:#172033;
+--price-bg:#0f2338;--price-fg:#7fc2f2;--price-border:#1e3c58}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px "Segoe UI",Arial,sans-serif;transition:background .2s,color .2s}
+header{background:var(--header-bg);color:var(--header-fg);padding:20px max(20px,calc((100% - 1150px)/2));display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{font-size:21px;font-weight:750}
+.brand span{display:inline-grid;place-items:center;background:var(--gold);color:#202b3e;border-radius:10px;width:38px;height:38px;margin-right:10px}
+.brand small{display:block;color:var(--header-sub);font-size:12px;font-weight:400;margin-left:50px;margin-top:-7px}
+.pill{font-size:11px;border:1px solid var(--pill-border);padding:8px 12px;border-radius:20px}
+main{max-width:1150px;margin:auto;padding:30px 20px}
+.hero{display:flex;justify-content:space-between;align-items:end;gap:18px;flex-wrap:wrap;margin-bottom:22px}
+.eyebrow{color:var(--eyebrow);font-size:11px;font-weight:800;letter-spacing:1.4px}
+.hero h1{font-size:clamp(28px,4vw,38px);margin:8px 0;letter-spacing:-1px}
+.hero p{color:var(--muted);line-height:1.5;margin:0;max-width:650px}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+.btn{border:1px solid var(--btn-border);background:var(--btn-bg);color:var(--btn-fg);padding:11px 14px;border-radius:10px;font-weight:700;cursor:pointer}
+.btn.primary{background:var(--gold);border-color:var(--gold);color:#202b3e}
+.btn.dark{background:var(--btn-dark-bg);color:var(--btn-dark-fg);border-color:var(--btn-dark-bg)}
+.btn:hover{filter:brightness(.97);transform:translateY(-1px)}
+.notice{background:var(--notice-bg);border:1px solid var(--notice-border);color:var(--notice-fg);border-radius:11px;padding:12px 15px;line-height:1.5;font-size:12px;margin-bottom:18px}
+.systems{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.card,.comparison,.stat{background:var(--card-bg);border:1px solid var(--line);border-radius:17px;box-shadow:0 10px 30px var(--shadow)}
+.card{padding:21px}
+.cardhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}
+.sysname{display:flex;align-items:center;gap:11px}
+.sysicon{display:grid;place-items:center;background:var(--sysicon-bg);width:42px;height:42px;border-radius:12px;font-size:21px}
+.card h2{font-size:17px;margin:0}
+.sub{color:var(--muted);font-size:12px;margin-top:4px}
+.tag{font-size:10px;font-weight:800;color:var(--tag-fg);background:var(--tag-bg);border-radius:20px;padding:6px 9px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field.full{grid-column:1/-1}
+.field label{display:block;color:var(--label-fg);font-size:11px;font-weight:700;margin-bottom:6px}
+.field input,.field select{width:100%;border:1px solid var(--input-border);background:var(--input-bg);color:var(--ink);border-radius:9px;padding:11px;font:inherit;font-size:13px;min-width:0}
+.field input[list]{background-image:linear-gradient(45deg,transparent 50%,#8993a5 50%),linear-gradient(135deg,#8993a5 50%,transparent 50%);background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:30px}
+.field input[list]::-webkit-calendar-picker-indicator{opacity:0;position:absolute;right:0;width:32px;cursor:pointer}
+.field input[list]{position:relative}
+.field input:focus,.field select:focus{outline:2px solid #f5a90055;border-color:var(--gold)}
+.comparison{margin-top:20px;overflow:hidden}
+.comphead{padding:19px 21px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.comphead h2{margin:0;font-size:18px}
+.comphead p{margin:5px 0 0;color:var(--muted);font-size:12px}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:620px}
+th,td{text-align:left;padding:14px 17px;border-bottom:1px solid var(--line);font-size:12px}
+th{background:var(--th-bg);color:var(--th-fg);text-transform:uppercase;font-size:10px;letter-spacing:.7px}
+td:first-child{font-weight:700;color:var(--strong-fg)}
+.result{display:inline-block;background:var(--result-bg);color:var(--result-fg);padding:5px 9px;border-radius:20px;font-size:10px;font-weight:800}
+.result.same,.result.higher{background:var(--good-bg);color:var(--good-fg)}
+.result.diff{background:var(--warn-bg);color:var(--warn-fg)}
+.why{color:var(--why-fg);font-size:10px;margin-top:5px}
+.legend{margin:0;padding:14px 21px;border-top:1px solid var(--line);background:var(--legend-bg);color:var(--th-fg);font-size:11px;line-height:1.6}
+.legend b{color:var(--strong-fg)}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:17px}
+.stat{padding:17px 19px}
+.stat small{color:var(--muted);font-size:11px}
+.stat strong{display:block;font-size:22px;margin:7px 0 3px}
+.stat span{font-size:11px;color:var(--why-fg)}
+footer{text-align:center;color:var(--footer-fg);font-size:11px;padding:24px}
+.toast{display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--toast-bg);color:var(--toast-fg);padding:12px 18px;border-radius:10px;box-shadow:0 8px 30px #0002}
+.pricebox{background:var(--price-bg);border:1px solid var(--price-border);color:var(--price-fg);border-radius:11px;padding:5px 9px;font-size:11px;font-weight:700;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.pricebox:hover{filter:brightness(1.05)}
+.pricebox .amt{font-size:12px}
+.pricemuted{color:var(--muted);font-size:11px}
+.pricenote{color:var(--muted);font-size:11px;line-height:1.6;padding:0 21px 16px}
+@media(max-width:740px){.systems{grid-template-columns:1fr}.summary{grid-template-columns:1fr}.card{padding:16px}}
+@media(max-width:420px){.fields{grid-template-columns:1fr}.field.full{grid-column:auto}.actions .btn{flex:1}}
+</style></head><body>
+<header><div class="brand"><span>S</span>SysCompare<small>System Configuration Comparison Tool</small></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button class="btn dark" id="themeToggle" style="padding:9px 13px" aria-pressed="false">🌙 Dark mode</button><div class="pill">● College Project · Web Edition</div></div></header>
+<main><section class="hero"><div><div class="eyebrow">HARDWARE · SOFTWARE · INSIGHTS</div><h1>Compare your systems.</h1><p>Enter two computer configurations, compare key specifications side-by-side, and export a report for your records.</p></div><div class="actions"><button class="btn" id="sample">Load sample data</button><button class="btn" id="reset">Reset</button><button class="btn primary" id="export">↓ Export CSV</button></div></section>
+<div class="notice"><b>Note:</b> A normal website cannot automatically read detailed hardware information from your computer. Enter values manually or load the sample data. All comparison happens locally in your browser; nothing is uploaded.</div>
+<section class="systems" id="systems"></section>
+<section class="comparison"><div class="comphead"><div><h2>Configuration comparison</h2><p>Results update automatically as you enter values.</p></div><button class="btn dark" id="compare">Compare now ↗</button></div><div class="tablewrap"><table><thead><tr><th>Specification</th><th>System A</th><th>System B</th><th>Comparison</th></tr></thead><tbody id="results"></tbody></table></div><p class="legend"><b>How “better” is decided:</b> <b>CPU</b> and <b>GPU</b> use approximate benchmark scores for the models in the dropdown lists (CPU by overall multi-core performance, GPU by graphics performance). <b>OS</b> (Windows, Linux, macOS and others) is ranked by how current and well-supported the release is: the latest versions still getting security updates rank highest, end-of-life ones lowest. <b>Architecture</b>: 64-bit beats 32-bit, and x86-64 vs ARM64 is treated as comparable (compatibility vs efficiency). <b>Python</b>: the newer version is better. Results within a few points show as “Similar”, and entries that aren’t in the lists can’t always be ranked.</p></section>
+<section class="comparison" id="priceSection" style="margin-top:20px"><div class="comphead"><div><h2>Component pricing</h2><p>Rough reference prices, plus one-click live price checks.</p></div></div><div class="tablewrap"><table><thead><tr><th>Component</th><th>System A</th><th>System B</th><th>Cheaper</th></tr></thead><tbody id="priceBody"></tbody><tfoot><tr style="font-weight:800"><td>Estimated total</td><td id="priceTotalA">—</td><td id="priceTotalB">—</td><td id="priceCheaper"></td></tr></tfoot></table></div><p class="pricenote"><b>Not live market data.</b> The ₹ figures are rough reference estimates (converted from typical global street pricing, ~₹83/US$1, and rounded) for each part — RAM/storage are priced per GB. Actual India retail prices are often higher due to GST and import duty, and will differ from these estimates. Click a <b>↗</b> link to open a real-time "price in India" search for that exact part in a new tab.</p></section>
+<section class="summary"><div class="stat"><small>Specifications compared</small><strong id="specCount">8</strong><span>Hardware & software fields</span></div><div class="stat"><small>Advantages (A : B)</small><strong id="advantages">—</strong><span>Cores, RAM, storage, CPU, GPU, OS, architecture &amp; Python</span></div><div class="stat"><small>Data status</small><strong id="status">Not started</strong><span id="statusSub">Enter configurations to begin</span></div></section></main>
+<footer>SysCompare · Browser-based college project · Your data stays on this device</footer><div class="toast" id="toast"></div>
+<datalist id="cpu-list"></datalist><datalist id="gpu-list"></datalist><datalist id="os-list"></datalist><datalist id="arch-list"></datalist>
+<script>
+const CPU_DB=[["Intel Core Ultra 9 285K",65000],["Intel Core Ultra 7 265K",58000],["Intel Core Ultra 5 245K",42000],["Intel Core Ultra 9 185H",30000],["Intel Core Ultra 7 155H",25000],["Intel Core Ultra 7 155U",14500],["Intel Core Ultra 5 125H",23000],["Intel Core Ultra 5 125U",13500],["Intel Core i9-14900K",60000],["Intel Core i7-14700K",53000],["Intel Core i5-14600K",40000],["Intel Core i5-14400",25000],["Intel Core i3-14100",14000],["Intel Core i9-13900K",59000],["Intel Core i7-13700K",46000],["Intel Core i5-13600K",38000],["Intel Core i5-13400",25500],["Intel Core i3-13100",13500],["Intel Core i7-1355U",13500],["Intel Core i5-1335U",12500],["Intel Core i7-13700H",30500],["Intel Core i5-13500H",25000],["Intel Core i9-12900K",41000],["Intel Core i7-12700K",33500],["Intel Core i5-12600K",28000],["Intel Core i5-12400",19500],["Intel Core i3-12100",13000],["Intel Core i7-1260P",17500],["Intel Core i7-1255U",13000],["Intel Core i5-1240P",16000],["Intel Core i5-1235U",12500],["Intel Core i7-12700H",27500],["Intel Core i5-12500H",22500],["Intel Core i9-11900K",23500],["Intel Core i7-11700K",24500],["Intel Core i5-11400",17500],["Intel Core i7-1165G7",10500],["Intel Core i5-1135G7",9800],["Intel Core i3-1115G4",5800],["Intel Core i9-10900K",23500],["Intel Core i7-10700K",19000],["Intel Core i5-10400",12500],["Intel Core i3-10100",7900],["Intel Core i7-10750H",12500],["Intel Core i5-10300H",8800],["Intel Core i7-1065G7",8800],["Intel Core i5-1035G1",6600],["Intel Core i9-9900K",19000],["Intel Core i7-9700K",14000],["Intel Core i5-9400F",9500],["Intel Core i3-9100",6300],["Intel Core i7-8700K",15000],["Intel Core i7-8550U",6200],["Intel Core i5-8400",10000],["Intel Core i5-8250U",5600],["Intel Core i3-8100",6200],["Intel Core i7-7700K",10000],["Intel Core i5-7400",5900],["Intel Core i7-7700HQ",7000],["Intel Core i5-7200U",3500],["Intel Core i7-6700K",9000],["Intel Core i5-6500",5500],["Intel Core i7-4790K",9000],["Intel Core i5-4590",5300],["Intel Pentium Gold G7400",5500],["Intel Pentium Gold G5400",3900],["Intel Celeron G6900",4000],["Intel Celeron N5105",3000],["Intel N100",5500],["Intel N95",5200],["Intel Xeon W-3375",46000],["Intel Xeon Gold 6338",47000],["Intel Xeon Silver 4314",24000],["Intel Xeon E-2388G",17000],["Intel Xeon E5-2680 v4",22500],["AMD Ryzen 9 9950X",66000],["AMD Ryzen 9 9900X",53000],["AMD Ryzen 7 9700X",39000],["AMD Ryzen 5 9600X",30000],["AMD Ryzen 7 9800X3D",39500],["AMD Ryzen 9 7950X",63000],["AMD Ryzen 9 7950X3D",60000],["AMD Ryzen 9 7900X",50000],["AMD Ryzen 7 7800X3D",34500],["AMD Ryzen 7 7700X",36000],["AMD Ryzen 5 7600X",28000],["AMD Ryzen 5 7600",27000],["AMD Ryzen 9 5950X",46000],["AMD Ryzen 9 5900X",39000],["AMD Ryzen 7 5800X3D",28000],["AMD Ryzen 7 5800X",28000],["AMD Ryzen 7 5700X",26500],["AMD Ryzen 5 5600X",22000],["AMD Ryzen 5 5600",21500],["AMD Ryzen 5 5500",19500],["AMD Ryzen 3 4100",10000],["AMD Ryzen 9 3900X",32000],["AMD Ryzen 7 3700X",22500],["AMD Ryzen 5 3600",17800],["AMD Ryzen 5 2600",13500],["AMD Ryzen 7 2700X",17000],["AMD Ryzen 3 3200G",7000],["AMD Ryzen 3 3100",9500],["AMD Ryzen AI 9 HX 370",33000],["AMD Ryzen 9 8945HS",31000],["AMD Ryzen 7 8845HS",29000],["AMD Ryzen 7 7840HS",28500],["AMD Ryzen 5 7640HS",23500],["AMD Ryzen 7 7735HS",23800],["AMD Ryzen 7 7730U",17000],["AMD Ryzen 5 7530U",14500],["AMD Ryzen 7 6800H",24000],["AMD Ryzen 9 5900HX",24500],["AMD Ryzen 7 5800H",20500],["AMD Ryzen 7 5700U",16500],["AMD Ryzen 5 5500U",12500],["AMD Ryzen 5 4600H",17500],["AMD Ryzen 7 4700U",12500],["AMD Ryzen 3 3250U",3300],["AMD Ryzen Threadripper 7980X",150000],["AMD Ryzen Threadripper 3970X",68000],["AMD EPYC 7763",88000],["AMD EPYC 9654",120000],["AMD Athlon Gold 3150U",3400],["AMD Athlon 3000G",3500],["Apple M4 Max",65000],["Apple M4 Pro",57000],["Apple M4",39000],["Apple M3 Ultra",73000],["Apple M3 Max",55000],["Apple M3 Pro",39000],["Apple M3",31000],["Apple M2 Ultra",55000],["Apple M2 Max",38000],["Apple M2 Pro",37500],["Apple M2",26000],["Apple M1 Ultra",47000],["Apple M1 Max",31000],["Apple M1 Pro",30500],["Apple M1",21500],["Qualcomm Snapdragon X Elite",36000],["Qualcomm Snapdragon X Plus",30000],["Qualcomm Snapdragon 8cx Gen 3",14000],["MediaTek Kompanio 520",5000],["Raspberry Pi 5 (Broadcom BCM2712)",4200],["Raspberry Pi 4 (Broadcom BCM2711)",1800]];
+const GPU_DB=[["NVIDIA GeForce RTX 5090",130],["NVIDIA GeForce RTX 5080",84],["NVIDIA GeForce RTX 5070 Ti",74],["NVIDIA GeForce RTX 5070",58],["NVIDIA GeForce RTX 5060 Ti",43],["NVIDIA GeForce RTX 5060",34],["NVIDIA GeForce RTX 4090",100],["NVIDIA GeForce RTX 4080 Super",78],["NVIDIA GeForce RTX 4080",76],["NVIDIA GeForce RTX 4070 Ti Super",66],["NVIDIA GeForce RTX 4070 Ti",60],["NVIDIA GeForce RTX 4070 Super",56],["NVIDIA GeForce RTX 4070",47],["NVIDIA GeForce RTX 4060 Ti",37],["NVIDIA GeForce RTX 4060",29],["NVIDIA GeForce RTX 4050 Laptop",19],["NVIDIA GeForce RTX 3090 Ti",60],["NVIDIA GeForce RTX 3090",55],["NVIDIA GeForce RTX 3080 Ti",54],["NVIDIA GeForce RTX 3080",50],["NVIDIA GeForce RTX 3070 Ti",39],["NVIDIA GeForce RTX 3070",36],["NVIDIA GeForce RTX 3060 Ti",32],["NVIDIA GeForce RTX 3060",24],["NVIDIA GeForce RTX 3050",16],["NVIDIA GeForce RTX 2080 Ti",34],["NVIDIA GeForce RTX 2080 Super",30],["NVIDIA GeForce RTX 2070 Super",27],["NVIDIA GeForce RTX 2060 Super",23],["NVIDIA GeForce RTX 2060",19],["NVIDIA GeForce GTX 1660 Ti",16],["NVIDIA GeForce GTX 1660 Super",15.5],["NVIDIA GeForce GTX 1660",13.5],["NVIDIA GeForce GTX 1650 Super",11.5],["NVIDIA GeForce GTX 1650",8.5],["NVIDIA GeForce GTX 1080 Ti",26],["NVIDIA GeForce GTX 1080",20],["NVIDIA GeForce GTX 1070",16.5],["NVIDIA GeForce GTX 1060",10.5],["NVIDIA GeForce GTX 1050 Ti",6],["NVIDIA GeForce GTX 1050",4.8],["NVIDIA GeForce GTX 970",10],["NVIDIA GeForce MX550",4],["NVIDIA GeForce MX450",3.4],["NVIDIA GeForce MX350",2.5],["NVIDIA GeForce GT 1030",2.5],["NVIDIA GeForce GT 710",0.6],["NVIDIA RTX 6000 Ada",95],["NVIDIA RTX A6000",55],["NVIDIA RTX A4000",30],["NVIDIA Quadro T1000",4.5],["NVIDIA Quadro P620",2],["NVIDIA Tesla T4",14],["NVIDIA A100",null],["NVIDIA H100",null],["AMD Radeon RX 9070 XT",76],["AMD Radeon RX 9070",66],["AMD Radeon RX 7900 XTX",82],["AMD Radeon RX 7900 XT",70],["AMD Radeon RX 7800 XT",54],["AMD Radeon RX 7700 XT",46],["AMD Radeon RX 7600",28],["AMD Radeon RX 6950 XT",60],["AMD Radeon RX 6900 XT",56],["AMD Radeon RX 6800 XT",52],["AMD Radeon RX 6800",46],["AMD Radeon RX 6700 XT",36],["AMD Radeon RX 6600 XT",26],["AMD Radeon RX 6600",23],["AMD Radeon RX 6500 XT",11],["AMD Radeon RX 5700 XT",27],["AMD Radeon RX 5600 XT",22],["AMD Radeon RX 5500 XT",15],["AMD Radeon RX 590",15],["AMD Radeon RX 580",12.5],["AMD Radeon RX 570",10.5],["AMD Radeon RX 480",12],["AMD Radeon Vega 64",17],["AMD Radeon Pro W7800",62],["AMD Radeon 780M (integrated)",7],["AMD Radeon 680M (integrated)",5.5],["AMD Radeon Graphics (integrated)",3],["AMD Radeon Vega 8 (integrated)",3],["AMD Radeon Vega 7 (integrated)",2.6],["AMD Radeon Vega 3 (integrated)",1.2],["Intel Arc B580",36],["Intel Arc B570",32],["Intel Arc A770",30],["Intel Arc A750",28],["Intel Arc A580",24],["Intel Arc A380",10],["Intel Arc Graphics (Core Ultra)",6.5],["Intel Iris Xe",3.2],["Intel Iris Plus",2.2],["Intel UHD 770",1.5],["Intel UHD 730",1.2],["Intel UHD 630",1.0],["Intel UHD 620",0.9],["Intel HD Graphics 620",0.85],["Intel HD Graphics 530",0.8],["Intel HD Graphics 4600",0.6],["Apple M4 Max GPU",48],["Apple M4 Pro GPU",30],["Apple M4 GPU",13],["Apple M3 Max GPU",42],["Apple M3 Pro GPU",24],["Apple M3 GPU",11],["Apple M2 Max GPU",34],["Apple M2 Pro GPU",20],["Apple M2 GPU",9],["Apple M1 Max GPU",28],["Apple M1 Pro GPU",15],["Apple M1 GPU",7],["Qualcomm Adreno X1-85",6],["Qualcomm Adreno 690",2.4],["VideoCore VII (Raspberry Pi 5)",0.5],["No dedicated GPU",0.3]];
+const OS_DB=[["Windows 11",90,"Windows"],["Windows 10",45,"Windows"],["Windows 8.1",30,"Windows"],["Windows 8",25,"Windows"],["Windows 7",20,"Windows"],["Windows Vista",10,"Windows"],["Windows XP",5,"Windows"],["Windows Server 2025",92,"Windows Server"],["Windows Server 2022",84,"Windows Server"],["Windows Server 2019",68,"Windows Server"],["Windows Server 2016",52,"Windows Server"],["Windows Server 2012 R2",25,"Windows Server"],["macOS 27 Golden Gate",92,"macOS"],["macOS 26 Tahoe",90,"macOS"],["macOS 15 Sequoia",80,"macOS"],["macOS 14 Sonoma",68,"macOS"],["macOS 13 Ventura",40,"macOS"],["macOS 12 Monterey",25,"macOS"],["macOS 11 Big Sur",15,"macOS"],["macOS 10.15 Catalina",10,"macOS"],["Ubuntu 26.04 LTS",95,"Linux (Ubuntu)"],["Ubuntu 24.04 LTS",88,"Linux (Ubuntu)"],["Ubuntu 22.04 LTS",74,"Linux (Ubuntu)"],["Ubuntu 20.04 LTS",40,"Linux (Ubuntu)"],["Ubuntu 18.04 LTS",15,"Linux (Ubuntu)"],["Linux Mint 22",84,"Linux (Ubuntu)"],["Linux Mint 21",65,"Linux (Ubuntu)"],["Linux Mint 20",30,"Linux (Ubuntu)"],["Pop!_OS 24.04",84,"Linux (Ubuntu)"],["Zorin OS 18",84,"Linux (Ubuntu)"],["Zorin OS 17",65,"Linux (Ubuntu)"],["elementary OS 8",78,"Linux (Ubuntu)"],["Debian 13 (Trixie)",92,"Linux (Debian)"],["Debian 12 (Bookworm)",82,"Linux (Debian)"],["Debian 11 (Bullseye)",40,"Linux (Debian)"],["Debian 10 (Buster)",20,"Linux (Debian)"],["Raspberry Pi OS (Trixie)",88,"Linux (Debian)"],["Raspberry Pi OS (Bookworm)",75,"Linux (Debian)"],["Kali Linux (rolling)",88,"Linux (Debian)"],["Fedora 44",90,"Linux (Fedora)"],["Fedora 43",82,"Linux (Fedora)"],["Fedora 42",35,"Linux (Fedora)"],["Red Hat Enterprise Linux 10",93,"Linux (RHEL family)"],["Red Hat Enterprise Linux 9",85,"Linux (RHEL family)"],["Red Hat Enterprise Linux 8",62,"Linux (RHEL family)"],["Red Hat Enterprise Linux 7",15,"Linux (RHEL family)"],["Rocky Linux 10",93,"Linux (RHEL family)"],["Rocky Linux 9",85,"Linux (RHEL family)"],["Rocky Linux 8",62,"Linux (RHEL family)"],["AlmaLinux 10",93,"Linux (RHEL family)"],["AlmaLinux 9",85,"Linux (RHEL family)"],["AlmaLinux 8",62,"Linux (RHEL family)"],["CentOS Stream 10",88,"Linux (RHEL family)"],["CentOS Stream 9",78,"Linux (RHEL family)"],["CentOS 7",15,"Linux (RHEL family)"],["openSUSE Tumbleweed (rolling)",90,"Linux (SUSE)"],["openSUSE Leap 16.0",88,"Linux (SUSE)"],["openSUSE Leap 15.6",45,"Linux (SUSE)"],["Arch Linux (rolling)",92,"Other"],["Manjaro (rolling)",86,"Other"],["NixOS (unstable/rolling)",86,"Other"],["FreeBSD 15",88,"Other"],["FreeBSD 14",80,"Other"],["ChromeOS",80,"Other"]];
+const ARCH_DB=[["ARM64 / AArch64 (64-bit)",88,"arm[\\s_-]?64|aarch64|armv[89]|apple silicon|apple m\\d|arm.*64[\\s-]?bit"],["RISC-V 64-bit",55,"risc[\\s-]?v.*64|rv64"],["RISC-V 32-bit",20,"risc[\\s-]?v|rv32"],["PowerPC 64-bit (ppc64le)",55,"ppc64|powerpc64|power ?pc.*64"],["IBM Z (s390x, 64-bit)",55,"s390|ibm z|z/architecture"],["LoongArch (64-bit)",45,"loong"],["MIPS",15,"mips"],["x86-64 / x64 (64-bit)",90,"x86[\\s_-]?64|x64|amd64|intel 64|em64t|64[\\s-]?bit"],["ARM 32-bit (ARMv7)",25,"^arm|armv[4-7]|armhf|armel|arm.*32"],["PowerPC 32-bit",20,"ppc|power ?pc"],["x86 / i386 (32-bit)",30,"x86|i[3-6]86|ia-?32|32[\\s-]?bit|win32"]];
+const specs=[["OS","Operating system","text"],["CPU","Processor","text"],["Cores","CPU cores","number"],["RAM","RAM (GB)","number"],["Storage","Storage (GB)","number"],["GPU","GPU","text"],["Architecture","Architecture","text"],["Python","Python version","text"]];
+const values={a:{},b:{}};
+[["cpu-list",CPU_DB.map(x=>[x[0]])],["gpu-list",GPU_DB.map(x=>[x[0]])],["os-list",OS_DB.map(x=>[x[0],x[2]])],["arch-list",ARCH_DB.slice().sort((p,q)=>q[1]-p[1]).map(x=>[x[0]])]].forEach(([id,list])=>{const dl=document.getElementById(id);list.forEach(([v,l])=>{const op=document.createElement("option");op.value=v;if(l)op.label=l;dl.appendChild(op)})});
+const examples={a:{OS:"Windows 11",CPU:"Intel Core i5-1240P",Cores:"12",RAM:"16",Storage:"512",GPU:"Intel Iris Xe",Architecture:"x86-64 / x64 (64-bit)",Python:"3.12"},b:{OS:"Windows 10",CPU:"Intel Core i3-10100",Cores:"4",RAM:"8",Storage:"256",GPU:"Intel UHD 630",Architecture:"x86-64 / x64 (64-bit)",Python:"3.10"}};
+const host=document.getElementById("systems");
+const LISTS={OS:"os-list",CPU:"cpu-list",GPU:"gpu-list",Architecture:"arch-list"},PH={OS:"Select or type an OS",CPU:"Select or type a CPU",Cores:"8",RAM:"16",Storage:"512",GPU:"Select or type a GPU",Architecture:"Select or type an architecture",Python:"3.12"};
+["a","b"].forEach((sys,i)=>{const card=document.createElement("article");card.className="card";card.innerHTML=`<div class="cardhead"><div class="sysname"><div class="sysicon">${i?"💻":"🖥️"}</div><div><h2>System ${i?"B":"A"}</h2><div class="sub">${i?"Second configuration":"First configuration"}</div></div></div><span class="tag">${i?"COMPARISON":"BASELINE"}</span></div><div class="fields">${specs.map(([key,label,type])=>`<div class="field"><label>${label}</label><input ${type==="number"?'type="number" min="0" step=".1"':"type=text"} data-sys="${sys}" data-key="${key}" ${LISTS[key]?`list="${LISTS[key]}" autocomplete="off"`:""} placeholder="${PH[key]||""}"></div>`).join("")}</div>`;host.appendChild(card)});
+const inputs=[...document.querySelectorAll("[data-sys]")];
+inputs.forEach(el=>el.addEventListener("input",()=>{values[el.dataset.sys][el.dataset.key]=el.value;render()}));
+function val(sys,key){return values[sys][key]||"—"}
+const norm=t=>String(t).toLowerCase().replace(/[^a-z0-9]/g,"");
+function lookup(db,name){const n=norm(name);if(!n)return null;let e=db.find(x=>norm(x[0])===n);if(e)return e;
+if(n.length>=4){const ends=db.filter(x=>norm(x[0]).endsWith(n)).sort((p,q)=>p[0].length-q[0].length);if(ends.length)return ends[0]}
+return db.filter(x=>n.startsWith(norm(x[0]))).sort((p,q)=>q[0].length-p[0].length)[0]||null}
+const nzOS=t=>norm(t).replace(/lts/g,"");
+function lookupOS(name){const n=nzOS(name);if(!n)return null;let e=OS_DB.find(x=>nzOS(x[0])===n);if(e)return e;
+e=OS_DB.filter(x=>n.startsWith(nzOS(x[0]))).sort((p,q)=>q[0].length-p[0].length)[0];if(e)return e;
+if(n.length>=6){e=OS_DB.filter(x=>nzOS(x[0]).startsWith(n)).sort((p,q)=>p[0].length-q[0].length)[0];if(e)return e}
+const tk=String(name).toLowerCase().split(/[^a-z0-9.]+/).filter(w=>w&&w!=="lts");if(tk.length>=2){const hit=OS_DB.filter(x=>tk.every(w=>x[0].toLowerCase().includes(w)));if(hit.length===1)return hit[0]}return null}
+function resolveOS(t){let e=lookupOS(t);if(e)return e;const m=String(t).toLowerCase().match(/win(?:dows)?\s*[-_]?\s*(11|10|8\.1|8|7|vista|xp)/);return m?lookupOS("Windows "+m[1]):null}
+function archOf(t){t=String(t).trim();return ARCH_DB.find(x=>new RegExp(x[2],"i").test(t))||null}
+function verCmp(x,y){for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0?1:-1}return 0}
+function parseOS(t){t=String(t).toLowerCase().trim();let m=t.match(/win(?:dows)?\s*server\s*(\d{4})/);if(m)return{fam:"windows server",ver:[+m[1]]};
+m=t.match(/win(?:dows)?\s*[-_]?\s*(11|10|8\.1|8|7|vista|xp)/);if(m)return{fam:"windows",ver:[{xp:1,vista:2,"7":3,"8":4,"8.1":5,"10":6,"11":7}[m[1]]]};
+if(/mac\s*os|os\s*x/.test(t)){const names=[["tahoe",[26]],["sequoia",[15]],["sonoma",[14]],["ventura",[13]],["monterey",[12]],["big sur",[11]],["catalina",[10,15]],["mojave",[10,14]],["high sierra",[10,13]],["sierra",[10,12]]];const nm=names.find(x=>t.includes(x[0]));if(nm)return{fam:"macos",ver:nm[1]};const mv=t.match(/(\d+)(?:\.(\d+))?/);return mv?{fam:"macos",ver:[+mv[1],+(mv[2]||0)]}:null}
+m=t.match(/^([a-z][a-z .\-]*?)\s*(\d+(?:\.\d+)*)/);return m?{fam:m[1].trim().replace(/\s+/g," "),ver:m[2].split(".").map(Number)}:null}
+function parsePy(t){const m=String(t).match(/(\d+(?:\.\d+)*)/);return m?m[1].split(".").map(Number):null}
+function winner(c,a,b,note){return c>0?["A is better","higher",note]:c<0?["B is better","higher",note]:["Same","same"]}
+function cmp(key){let a=values.a[key],b=values.b[key];if(!a||!b)return["Waiting",""];
+if(["Cores","RAM","Storage"].includes(key)){a=Number(a);b=Number(b);if(a===b)return["Equal","same"];return[a>b?"A is higher":"B is higher","higher"]}
+if(norm(a)===norm(b))return["Same","same"];
+if(key==="CPU"||key==="GPU"){const db=key==="CPU"?CPU_DB:GPU_DB,ea=lookup(db,a),eb=lookup(db,b);
+if(!ea||!eb||ea[1]==null||eb[1]==null)return["Different","diff","Can't rank: unknown or non-comparable model"];
+const r=ea[1]/eb[1];if(Math.abs(r-1)<.05)return["Similar","same","Performance within ~5%"];
+return winner(r>1?1:-1,0,0,key==="CPU"?"Faster processor":"Stronger graphics")}
+if(key==="OS"){const ea=resolveOS(a),eb=resolveOS(b);
+if(ea&&eb){if(ea===eb)return["Same","same"];const d=ea[1]-eb[1];if(Math.abs(d)<5)return["Similar","same","Both similarly current & supported"];const l=d>0?eb:ea;return winner(d>0?1:-1,0,0,l[1]<=45?"Other OS is past end of support":"More current, longer-supported release")}
+const pa=parseOS(a),pb=parseOS(b);if(!pa||!pb||pa.fam!==pb.fam)return["Different","diff","Can't rank: unknown OS"];
+const c=verCmp(pa.ver,pb.ver);return c?winner(c,0,0,"Newer version"):["Same","same"]}
+if(key==="Architecture"){const ea=archOf(a),eb=archOf(b);if(!ea||!eb)return["Different","diff","Can't rank: unknown architecture"];
+if(ea===eb)return["Same","same"];const d=ea[1]-eb[1];if(Math.abs(d)<5)return["Similar","same","Comparable: different strengths (compatibility vs efficiency)"];
+const w=d>0?ea:eb,l=d>0?eb:ea;return winner(d>0?1:-1,0,0,/32-bit/.test(l[0])&&/64-bit/.test(w[0])?"64-bit: more RAM, wider registers, better software support":"More mature, widely supported architecture")}
+if(key==="Python"){const pa=parsePy(a),pb=parsePy(b);if(!pa||!pb)return["Different","diff","Can't read version number"];
+const c=verCmp(pa,pb);return c?winner(c,0,0,"Newer version"):["Same","same"]}
+return a.trim().toLowerCase()===b.trim().toLowerCase()?["Same","same"]:["Different","diff"]}
+function safe(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+/* ---- Theme toggle ---- */
+const themeBtn=document.getElementById("themeToggle");
+function applyTheme(t){document.documentElement.setAttribute("data-theme",t);themeBtn.setAttribute("aria-pressed",t==="dark");themeBtn.textContent=t==="dark"?"☀️ Light mode":"🌙 Dark mode"}
+applyTheme(localStorage.getItem("syscompare-theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"));
+themeBtn.onclick=()=>{const next=document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark";localStorage.setItem("syscompare-theme",next);applyTheme(next)};
+
+/* ---- Estimated component pricing ---- */
+const USD_TO_INR=83;
+function toINR(usd){return Math.round(usd*USD_TO_INR/50)*50}
+function cpuPrice(name){const e=lookup(CPU_DB,name);if(!e||e[1]==null)return null;const usd=Math.max(30,Math.round(e[1]*0.0085/5)*5);return toINR(usd)}
+function gpuPrice(name){const e=lookup(GPU_DB,name);if(!e||e[1]==null)return null;const usd=Math.max(40,Math.round(e[1]*13/5)*5);return toINR(usd)}
+function ramPrice(gb){gb=Number(gb);return gb>0?toINR(Math.round(gb*3)):null}
+function storagePrice(gb){gb=Number(gb);return gb>0?toINR(Math.max(15,Math.round(gb*0.055))):null}
+function fmtPrice(n){return n==null?null:"₹"+n.toLocaleString("en-IN")}
+function shopUrl(q){return "https://www.google.co.in/search?tbm=shop&gl=in&num=20&q="+encodeURIComponent(q+" price in india")}
+const PRICE_KEYS=[["CPU","Processor",cpuPrice],["GPU","Graphics card",gpuPrice],["RAM","RAM",ramPrice],["Storage","Storage",storagePrice]];
+function priceLink(raw,price){if(!raw)return '<span class="pricemuted">—</span>';
+const label=price!=null?fmtPrice(price)+" est.":"check price";
+return `<a class="pricebox" target="_blank" rel="noopener" href="${shopUrl(raw)}"><span class="amt">${label}</span> ↗</a>`}
+function renderPrices(){let totalA=0,totalB=0,anyA=false,anyB=false;
+document.getElementById("priceBody").innerHTML=PRICE_KEYS.map(([key,label,fn])=>{
+const rawA=values.a[key],rawB=values.b[key];
+const pa=rawA?fn(rawA):null,pb=rawB?fn(rawB):null;
+if(pa!=null){totalA+=pa;anyA=true}
+if(pb!=null){totalB+=pb;anyB=true}
+let cheaper='<span class="why">Waiting</span>';
+if(pa!=null&&pb!=null){if(pa===pb)cheaper='<span class="result same">Same</span>';else cheaper=`<span class="result higher">${pa<pb?"A is cheaper":"B is cheaper"}</span>`}
+return `<tr><td>${label}</td><td>${priceLink(rawA,pa)}</td><td>${priceLink(rawB,pb)}</td><td>${cheaper}</td></tr>`}).join("");
+document.getElementById("priceTotalA").textContent=anyA?fmtPrice(totalA)+" est.":"—";
+document.getElementById("priceTotalB").textContent=anyB?fmtPrice(totalB)+" est.":"—";
+const cEl=document.getElementById("priceCheaper");
+cEl.innerHTML=(anyA&&anyB)?(totalA===totalB?'<span class="result same">Same</span>':`<span class="result higher">${totalA<totalB?"A is cheaper":"B is cheaper"}</span>`):"";
+}
+function render(){document.getElementById("specCount").textContent=specs.length;document.getElementById("results").innerHTML=specs.map(([key,label])=>{let [text,cls,note]=cmp(key);return `<tr><td>${label}</td><td>${safe(val("a",key))}</td><td>${safe(val("b",key))}</td><td><span class="result ${cls}">${text}</span>${note?`<div class="why">${safe(note)}</div>`:""}</td></tr>`}).join("");
+const rk=["Cores","RAM","Storage","CPU","GPU","OS","Architecture","Python"];let nk=rk.filter(k=>values.a[k]&&values.b[k]);let aw=nk.filter(k=>cmp(k)[0].startsWith("A is")).length,bw=nk.filter(k=>cmp(k)[0].startsWith("B is")).length;document.getElementById("advantages").textContent=nk.length?`${aw} : ${bw}`:"—";
+let started=inputs.some(el=>el.value.trim());document.getElementById("status").textContent=started?"In progress":"Not started";document.getElementById("statusSub").textContent=started?"Live comparison ready":"Enter configurations to begin";renderPrices()}
+function fill(sys,obj){inputs.filter(el=>el.dataset.sys===sys).forEach(el=>{el.value=obj[el.dataset.key]||"";values[sys][el.dataset.key]=el.value})}
+document.getElementById("sample").onclick=()=>{fill("a",examples.a);fill("b",examples.b);render();toast("Sample configurations loaded.")};
+document.getElementById("reset").onclick=()=>{inputs.forEach(el=>el.value="");values.a={};values.b={};render();toast("Form reset.")};
+document.getElementById("compare").onclick=()=>{render();toast("Comparison refreshed.")};
+document.getElementById("export").onclick=()=>{let rows=[["Specification","System A","System B","Comparison"],...specs.map(([k,l])=>[l,val("a",k),val("b",k),cmp(k)[0]+(cmp(k)[2]?" ("+cmp(k)[2]+")":"")])];let csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\r\n");let u=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));let a=document.createElement("a");a.href=u;a.download="system_configuration_comparison.csv";a.click();URL.revokeObjectURL(u);toast("CSV report exported.")};
+let timer;function toast(s){let t=document.getElementById("toast");t.textContent=s;t.style.display="block";clearTimeout(timer);timer=setTimeout(()=>t.style.display="none",2200)}render();
+</script></body></html>
